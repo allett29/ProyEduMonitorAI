@@ -1,0 +1,435 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ clase.nombre }} - EduMonitor AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#667fea",
+                        "primary-dark": "#5062c3",
+                        "background": "#f6f6f8",
+                        "surface": "#ffffff",
+                        "text-main": "#0e111b",
+                        "text-sub": "#505d95",
+                        "border": "#e8eaf3",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"],
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background font-display text-text-main transition-colors duration-200">
+    <div class="relative flex h-screen w-full flex-col overflow-hidden">
+        <!-- Header -->
+        <header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-border px-6 lg:px-10 py-3 bg-surface transition-colors">
+            <div class="flex items-center gap-8">
+                <div class="flex items-center gap-4 text-text-main">
+                    <div class="size-8 text-primary">
+                        <span class="material-symbols-outlined text-3xl">school</span>
+                    </div>
+                    <h2 class="text-xl font-bold leading-tight tracking-[-0.015em]">EduMonitor AI</h2>
+                </div>
+                <nav class="hidden md:flex items-center gap-9">
+                    {% if user.rol == 'profesor' %}
+                    <a class="text-text-sub hover:text-primary transition-colors text-sm font-medium leading-normal" href="{% url 'mis_clases_profesor' %}">Panel</a>
+                    {% else %}
+                    <a class="text-text-sub hover:text-primary transition-colors text-sm font-medium leading-normal" href="{% url 'mis_clases_estudiante' %}">Panel</a>
+                    {% endif %}
+                    <span class="text-text-main text-sm font-bold leading-normal">{{ clase.nombre }}</span>
+                </nav>
+            </div>
+            <div class="flex items-center gap-6">
+                <div class="flex items-center gap-3 pl-4 border-l border-border">
+                    <div class="flex flex-col items-end hidden sm:flex">
+                        <span class="text-sm font-bold text-text-main">{{ user.get_full_name|default:user.username }}</span>
+                        <span class="text-xs text-text-sub">{% if user.rol == 'profesor' %}Profesor{% else %}Estudiante{% endif %}</span>
+                    </div>
+                    <div class="bg-primary/20 rounded-full size-10 flex items-center justify-center text-primary font-bold">
+                        {{ user.username|slice:":2"|upper }}
+                    </div>
+                </div>
+                <a href="{% url 'logout' %}" class="text-text-sub hover:text-red-500 transition-colors text-sm font-medium">Salir</a>
+            </div>
+        </header>
+
+        <div class="flex flex-1 overflow-hidden">
+            <!-- Main Content -->
+            <main class="flex-1 overflow-y-auto bg-background">
+                <div class="max-w-[1200px] mx-auto p-6 md:p-10 flex flex-col gap-6">
+                    <!-- Breadcrumb -->
+                    <div class="flex flex-wrap items-center gap-2 text-sm">
+                        {% if user.rol == 'profesor' %}
+                        <a class="text-text-sub hover:text-primary transition-colors font-medium" href="{% url 'mis_clases_profesor' %}">Inicio</a>
+                        {% else %}
+                        <a class="text-text-sub hover:text-primary transition-colors font-medium" href="{% url 'mis_clases_estudiante' %}">Inicio</a>
+                        {% endif %}
+                        <span class="text-text-sub/50">/</span>
+                        <span class="text-text-main font-medium">{{ clase.nombre }}</span>
+                    </div>
+
+                    <!-- Class Header Card -->
+                    <div class="bg-surface rounded-xl shadow-sm border border-border overflow-hidden">
+                        <div class="h-32 w-full bg-gradient-to-r from-primary to-indigo-500 relative">
+                            <div class="absolute inset-0 bg-black/10"></div>
+                        </div>
+                        <div class="px-6 py-6 md:px-8">
+                            <div class="flex flex-col md:flex-row gap-6 justify-between items-start md:items-end -mt-12 md:-mt-0 relative z-10">
+                                <div class="flex gap-5 items-end">
+                                    <div class="hidden md:block bg-surface p-1 rounded-xl shadow-md -mt-16">
+                                        <div class="bg-primary/10 rounded-lg size-24 flex items-center justify-center text-primary">
+                                            <span class="material-symbols-outlined text-[48px]">school</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col gap-1">
+                                        <h1 class="text-2xl md:text-3xl font-bold text-text-main">{{ clase.nombre }}</h1>
+                                        <div class="flex flex-wrap items-center gap-3 text-text-sub text-sm md:text-base">
+                                            {% if clase.descripcion %}
+                                            <span>{{ clase.descripcion|truncatechars:60 }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% if user.rol == 'profesor' %}
+                                <div class="flex items-center gap-3 w-full md:w-auto">
+                                    <div class="flex items-center gap-2 px-3 py-2 bg-background rounded-lg border border-border">
+                                        <span class="text-xs font-bold text-text-sub uppercase">Código:</span>
+                                        <code class="text-sm font-mono font-bold text-primary code-badge cursor-pointer" data-code="{{ clase.codigo }}" title="Clic para copiar">{{ clase.codigo }}</code>
+                                        <button type="button" onclick="copyClassCode()" class="text-text-sub hover:text-primary transition-colors">
+                                            <span class="material-symbols-outlined text-[18px]">content_copy</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Messages -->
+                    {% if messages %}
+                        {% for message in messages %}
+                        <div class="p-4 rounded-xl flex items-center gap-3
+                            {% if message.tags == 'error' %}bg-red-50 border border-red-200 text-red-700
+                            {% elif message.tags == 'success' %}bg-green-50 border border-green-200 text-green-700
+                            {% else %}bg-blue-50 border border-blue-200 text-blue-700{% endif %}">
+                            <span class="material-symbols-outlined">
+                                {% if message.tags == 'error' %}error{% elif message.tags == 'success' %}check_circle{% else %}info{% endif %}
+                            </span>
+                            <span class="text-sm font-medium">{{ message }}</span>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Tabs Navigation -->
+                    <div class="flex flex-col gap-4">
+                        <div class="flex flex-col sm:flex-row items-center justify-between border-b border-border">
+                            <div class="flex w-full sm:w-auto overflow-x-auto no-scrollbar gap-8 px-2">
+                                <span class="flex items-center gap-2 border-b-[3px] border-primary text-primary pb-3 pt-2 px-1 whitespace-nowrap">
+                                    <span class="material-symbols-outlined text-[20px]">calendar_today</span>
+                                    <span class="text-sm font-bold tracking-wide">Sesiones</span>
+                                </span>
+                                {% if user.rol == 'profesor' %}
+                                <span class="flex items-center gap-2 border-b-[3px] border-transparent text-text-sub pb-3 pt-2 px-1 whitespace-nowrap">
+                                    <span class="material-symbols-outlined text-[20px]">group</span>
+                                    <span class="text-sm font-bold tracking-wide">{{ estudiantes.count }} Estudiantes</span>
+                                </span>
+                                {% endif %}
+                            </div>
+                            {% if user.rol == 'profesor' %}
+                            <div class="flex items-center gap-3 py-2 w-full sm:w-auto justify-end">
+                                <a href="{% url 'crear_sesion' clase.id %}" class="flex items-center gap-2 bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg shadow-sm shadow-primary/30 transition-all transform hover:scale-[1.02] text-sm font-bold no-underline">
+                                    <span class="material-symbols-outlined text-[20px]">add</span>
+                                    <span>Crear Sesión</span>
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Sessions Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 flex flex-col gap-4">
+                            <h3 class="text-lg font-bold text-text-main mb-1">Sesiones</h3>
+                            
+                            {% if sesiones %}
+                                {% for sesion in sesiones %}
+                                <div class="group bg-surface rounded-xl border {% if sesion.activa and not sesion.finalizada %}border-primary/30{% else %}border-border{% endif %} {% if sesion.activa and not sesion.finalizada %}shadow-md{% endif %} hover:shadow-lg transition-shadow p-5 flex flex-col md:flex-row gap-5 relative overflow-hidden">
+                                    {% if sesion.activa and not sesion.finalizada %}
+                                    <div class="absolute top-0 right-0 p-3">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200">
+                                            <span class="relative flex h-2 w-2">
+                                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                                                <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                                            </span>
+                                            Activa
+                                        </span>
+                                    </div>
+                                    {% elif sesion.finalizada %}
+                                    <div class="absolute top-0 right-0 p-3">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600 border border-gray-200">
+                                            Finalizada
+                                        </span>
+                                    </div>
+                                    {% else %}
+                                    <div class="absolute top-0 right-0 p-3">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-700 border border-yellow-200">
+                                            Pendiente
+                                        </span>
+                                    </div>
+                                    {% endif %}
+
+                                    <div class="flex-shrink-0 w-full md:w-48 h-32 rounded-lg flex flex-col items-center justify-center {% if sesion.tipo == 'en_vivo' %}bg-green-50 border border-green-200{% else %}bg-blue-50 border border-blue-200{% endif %}">
+                                        <span class="material-symbols-outlined text-3xl {% if sesion.tipo == 'en_vivo' %}text-green-600{% else %}text-blue-600{% endif %}">
+                                            {% if sesion.tipo == 'en_vivo' %}videocam{% else %}smart_display{% endif %}
+                                        </span>
+                                        <span class="text-xs font-bold {% if sesion.tipo == 'en_vivo' %}text-green-600{% else %}text-blue-600{% endif %} mt-2">
+                                            {% if sesion.tipo == 'en_vivo' %}EN VIVO{% else %}VIDEO{% endif %}
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="flex flex-col flex-1 justify-between gap-3">
+                                        <div>
+                                            <h4 class="text-lg font-bold text-text-main group-hover:text-primary transition-colors pr-24">{{ sesion.titulo }}</h4>
+                                            {% if sesion.descripcion %}
+                                            <p class="text-sm text-text-sub line-clamp-2 mt-1">{{ sesion.descripcion }}</p>
+                                            {% endif %}
+                                            
+                                            <div class="flex flex-wrap items-center gap-4 text-xs text-text-sub font-medium mt-3">
+                                                {% if sesion.tipo == 'en_vivo' %}
+                                                <span class="flex items-center gap-1">
+                                                    <span class="material-symbols-outlined text-sm">schedule</span>
+                                                    {{ sesion.fecha_hora_inicio|date:"d/m/Y H:i" }}
+                                                </span>
+                                                <span class="flex items-center gap-1">
+                                                    <span class="material-symbols-outlined text-sm">timer</span>
+                                                    {{ sesion.duracion_minutos }} min
+                                                </span>
+                                                {% else %}
+                                                {% if sesion.fecha_limite %}
+                                                <span class="flex items-center gap-1">
+                                                    <span class="material-symbols-outlined text-sm">event</span>
+                                                    Límite: {{ sesion.fecha_limite|date:"d/m/Y" }}
+                                                </span>
+                                                {% endif %}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        
+                                        {% if user.rol == 'estudiante' and sesion.score_estudiante is not None %}
+                                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                                            <div class="flex items-center gap-4 text-sm">
+                                                <div class="flex items-center gap-1 text-blue-700">
+                                                    <span class="material-symbols-outlined text-lg">star</span>
+                                                    <span class="font-bold">{{ sesion.score_estudiante }}%</span>
+                                                </div>
+                                                <div class="flex items-center gap-1 text-blue-700">
+                                                    <span class="material-symbols-outlined text-lg">notifications</span>
+                                                    <span>{{ sesion.alertas_estudiante }} alertas</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                        
+                                        <div class="flex items-center justify-end mt-2 gap-2 flex-wrap">
+                                            {% if user.rol == 'profesor' %}
+                                                {% if not sesion.finalizada %}
+                                                <form method="POST" action="{% url 'toggle_sesion' sesion.id %}" class="inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="px-3 py-1.5 rounded-lg border border-border text-sm font-medium text-text-sub hover:bg-background transition-colors flex items-center gap-1">
+                                                        <span class="material-symbols-outlined text-lg">{% if sesion.activa %}pause{% else %}play_arrow{% endif %}</span>
+                                                        {% if sesion.activa %}Desactivar{% else %}Activar{% endif %}
+                                                    </button>
+                                                </form>
+                                                <form method="POST" action="{% url 'finalizar_sesion' sesion.id %}" class="inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn-finalizar-sesion px-3 py-1.5 rounded-lg bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition-colors flex items-center gap-1" data-sesion-titulo="{{ sesion.titulo }}">
+                                                        <span class="material-symbols-outlined text-lg">stop</span>
+                                                        Finalizar
+                                                    </button>
+                                                </form>
+                                                {% endif %}
+                                                
+                                                {% if sesion.activa and not sesion.finalizada %}
+                                                <a href="{% url 'monitoreo_tiempo_real' sesion.id %}" class="px-3 py-1.5 rounded-lg bg-orange-500 text-white text-sm font-bold hover:bg-orange-600 transition-colors flex items-center gap-1 no-underline">
+                                                    <span class="material-symbols-outlined text-lg">monitoring</span>
+                                                    Monitoreo
+                                                </a>
+                                                {% endif %}
+                                                
+                                                {% if sesion.finalizada or sesion.total_estudiantes_monitoreados > 0 %}
+                                                <a href="{% url 'estadisticas_sesion' sesion.id %}" class="px-3 py-1.5 rounded-lg bg-blue-500 text-white text-sm font-bold hover:bg-blue-600 transition-colors flex items-center gap-1 no-underline">
+                                                    <span class="material-symbols-outlined text-lg">bar_chart</span>
+                                                    Estadísticas
+                                                </a>
+                                                {% endif %}
+                                            {% else %}
+                                                {% if sesion.activa and not sesion.finalizada %}
+                                                    {% if sesion.tipo == 'en_vivo' %}
+                                                    <a href="{% url 'monitoreo_vivo' sesion.id %}" class="px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-sm font-bold transition-colors flex items-center gap-2 no-underline">
+                                                        <span class="material-symbols-outlined">videocam</span>
+                                                        Unirse a Sesión
+                                                    </a>
+                                                    {% else %}
+                                                    <a href="{% url 'ver_video' sesion.id %}" class="px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-sm font-bold transition-colors flex items-center gap-2 no-underline">
+                                                        <span class="material-symbols-outlined">play_circle</span>
+                                                        Ver Video
+                                                    </a>
+                                                    {% endif %}
+                                                {% else %}
+                                                <span class="text-text-sub text-sm flex items-center gap-1">
+                                                    <span class="material-symbols-outlined text-lg">{% if sesion.finalizada %}check_circle{% else %}pause_circle{% endif %}</span>
+                                                    {% if sesion.finalizada %}Sesión finalizada{% else %}Sesión no activa{% endif %}
+                                                </span>
+                                                {% endif %}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                            <div class="text-center py-16 px-5 bg-surface rounded-xl border border-border">
+                                <span class="material-symbols-outlined text-6xl text-gray-300 mb-4">calendar_today</span>
+                                <p class="text-text-sub mb-6">No hay sesiones creadas aún</p>
+                                {% if user.rol == 'profesor' %}
+                                <a href="{% url 'crear_sesion' clase.id %}" class="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white font-bold py-3 px-6 rounded-xl shadow-lg transition-all no-underline">
+                                    <span class="material-symbols-outlined">add</span>
+                                    Crear Primera Sesión
+                                </a>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Sidebar -->
+                        <div class="flex flex-col gap-6">
+                            {% if user.rol == 'profesor' and estudiantes %}
+                            <div class="bg-surface rounded-xl border border-border p-5">
+                                <h3 class="text-base font-bold text-text-main mb-4">Estudiantes Inscritos</h3>
+                                <div class="flex flex-col gap-3">
+                                    {% for inscripcion in estudiantes|slice:":5" %}
+                                    <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-background transition-colors">
+                                        <div class="size-10 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center text-white font-bold text-sm">
+                                            {{ inscripcion.estudiante.username|slice:":1"|upper }}
+                                        </div>
+                                        <div class="flex-1">
+                                            <h4 class="text-sm font-bold text-text-main">{{ inscripcion.estudiante.username }}</h4>
+                                            <p class="text-xs text-text-sub">{{ inscripcion.fecha_union|date:"d/m/Y" }}</p>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% if estudiantes.count > 5 %}
+                                <p class="text-xs text-text-sub text-center mt-3 pt-3 border-t border-border">
+                                    y {{ estudiantes.count|add:"-5" }} más...
+                                </p>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+
+                            <div class="bg-blue-50 rounded-xl p-4 border border-blue-100">
+                                <div class="flex gap-3">
+                                    <span class="material-symbols-outlined text-primary mt-0.5">info</span>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-text-main mb-1">Información</h4>
+                                        <p class="text-xs text-text-sub leading-relaxed">
+                                            {% if user.rol == 'profesor' %}
+                                            Crea sesiones de monitoreo para que tus estudiantes participen y puedas ver sus métricas de atención.
+                                            {% else %}
+                                            Únete a las sesiones activas para que el sistema pueda monitorear tu atención durante la clase.
+                                            {% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Finalizar Sesión -->
+    <div id="modal-finalizar-sesion" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-[10000] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-gray-200">
+            <div class="bg-gradient-to-r from-red-600 to-rose-500 rounded-t-2xl p-5 text-white">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-2xl">warning</span>
+                    <h2 class="text-xl font-bold">Finalizar sesión</h2>
+                </div>
+            </div>
+            <div class="p-6">
+                <p class="text-base text-gray-800 font-medium mb-3">
+                    ¿Seguro que deseas finalizar la sesión <span class="font-bold text-gray-900" id="modal-sesion-titulo"></span>?
+                </p>
+                <div class="bg-orange-50 border-l-4 border-orange-400 p-3 rounded-r-lg">
+                    <p class="text-sm text-orange-800 leading-relaxed">
+                        Al finalizar, ya no se podrán registrar nuevas métricas. Podrás seguir consultando las estadísticas.
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-2xl">
+                <button id="modal-finalizar-sesion-cancelar" type="button" class="px-5 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-semibold transition-all">
+                    Cancelar
+                </button>
+                <button id="modal-finalizar-sesion-confirmar" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-700 hover:to-rose-600 text-white text-sm font-semibold transition-all shadow-md">
+                    Finalizar sesión
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function copyClassCode() {
+            const code = '{{ clase.codigo }}';
+            navigator.clipboard.writeText(code).then(() => {
+                const badge = document.querySelector('.code-badge');
+                const original = badge.textContent;
+                badge.textContent = '¡Copiado!';
+                badge.classList.add('text-green-600');
+                setTimeout(() => {
+                    badge.textContent = original;
+                    badge.classList.remove('text-green-600');
+                }, 2000);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('modal-finalizar-sesion');
+            if (!modal) return;
+
+            const tituloElement = document.getElementById('modal-sesion-titulo');
+            const btnConfirmar = document.getElementById('modal-finalizar-sesion-confirmar');
+            const btnCancelar = document.getElementById('modal-finalizar-sesion-cancelar');
+            let formToSubmit = null;
+
+            document.querySelectorAll('.btn-finalizar-sesion').forEach(function(btn) {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    formToSubmit = this.closest('form');
+                    if (tituloElement) tituloElement.textContent = this.dataset.sesionTitulo || 'esta sesión';
+                    modal.classList.remove('hidden');
+                });
+            });
+
+            function cerrarModal() {
+                modal.classList.add('hidden');
+                formToSubmit = null;
+            }
+
+            btnCancelar?.addEventListener('click', cerrarModal);
+            btnConfirmar?.addEventListener('click', () => formToSubmit?.submit());
+            modal.addEventListener('click', (e) => e.target === modal && cerrarModal());
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{% for usuario in usuarios %}
+<tr class="hover:bg-gray-50 transition-colors">
+    <td class="px-6 py-4">
+        <div class="flex items-center gap-3">
+            <div
+                class="size-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold">
+                {{ usuario.username|slice:":1"|upper }}
+            </div>
+            <div>
+                <div class="font-medium text-gray-900">{{ usuario.username }}</div>
+                <div class="text-xs text-gray-500">{{ usuario.first_name }} {{ usuario.last_name }}</div>
+            </div>
+        </div>
+    </td>
+    <td class="px-6 py-4 text-gray-600">{{ usuario.email|default:"-" }}</td>
+    <td class="px-6 py-4">
+        <span class="px-3 py-1 rounded-full text-xs font-medium
+            {% if usuario.rol == 'admin' %}bg-purple-100 text-purple-700
+            {% elif usuario.rol == 'profesor' %}bg-blue-100 text-blue-700
+            {% else %}bg-green-100 text-green-700{% endif %}">
+            {{ usuario.get_rol_display }}
+        </span>
+    </td>
+    <td class="px-6 py-4">
+        {% if usuario.is_active %}
+        <span class="flex items-center gap-1 text-green-600 text-sm font-medium">
+            <span class="size-2 bg-green-500 rounded-full"></span> Activo
+        </span>
+        {% else %}
+        <span class="flex items-center gap-1 text-red-600 text-sm font-medium">
+            <span class="size-2 bg-red-500 rounded-full"></span> Inactivo
+        </span>
+        {% endif %}
+    </td>
+    <td class="px-6 py-4 text-sm text-gray-500">{{ usuario.fecha_registro|date:"d/m/Y" }}</td>
+    <td class="px-6 py-4">
+        <div class="flex items-center justify-end gap-2">
+            <a href="{% url 'admin_editar_usuario' usuario.id %}"
+                class="p-2 text-gray-500 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"
+                title="Editar">
+                <span class="material-symbols-outlined text-lg">edit</span>
+            </a>
+            <a href="{% url 'admin_resetear_password' usuario.id %}"
+                class="p-2 text-gray-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
+                title="Cambiar contraseña">
+                <span class="material-symbols-outlined text-lg">key</span>
+            </a>
+            <a href="{% url 'admin_toggle_usuario' usuario.id %}"
+                class="p-2 {% if usuario.is_active %}text-gray-500 hover:text-red-600 hover:bg-red-50{% else %}text-gray-500 hover:text-green-600 hover:bg-green-50{% endif %} rounded-lg transition-colors"
+                title="{% if usuario.is_active %}Desactivar{% else %}Activar{% endif %}">
+                <span class="material-symbols-outlined text-lg">
+                    {% if usuario.is_active %}block{% else %}check_circle{% endif %}
+                </span>
+            </a>
+            <a href="{% url 'admin_eliminar_usuario' usuario.id %}"
+                class="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                title="Eliminar">
+                <span class="material-symbols-outlined text-lg">delete</span>
+            </a>
+        </div>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+        <span
+            class="material-symbols-outlined text-5xl text-gray-300 mb-2 block">person_off</span>
+        No se encontraron usuarios
+    </td>
+</tr>
+{% endfor %}
+

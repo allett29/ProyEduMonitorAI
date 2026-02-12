@@ -1,0 +1,241 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestionar Alertas - {{ sesion.titulo }} | EduMonitor AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#667fea",
+                        "primary-dark": "#5062c3",
+                        "background": "#f6f6f8",
+                        "surface": "#ffffff",
+                        "text-main": "#0e111b",
+                        "text-muted": "#505d95",
+                        "border": "#e8eaf3",
+                    },
+                    fontFamily: { "display": ["Lexend", "sans-serif"] },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background font-display text-text-main min-h-screen">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 w-full bg-surface/90 backdrop-blur-md border-b border-border px-6 py-3">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="flex items-center justify-center size-10 rounded-xl bg-primary/10 text-primary">
+                    <span class="material-symbols-outlined text-2xl">school</span>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight text-text-main">EduMonitor AI</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="text-sm text-text-muted font-medium">{{ user.get_full_name|default:user.username }}</span>
+                <a href="{% url 'logout' %}" class="text-sm text-text-muted hover:text-primary transition-colors font-medium">Salir</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 text-sm mb-6">
+            <a href="{% url 'estadisticas_sesion' sesion.id %}" class="text-text-muted hover:text-primary transition-colors font-medium flex items-center gap-1">
+                <span class="material-symbols-outlined text-lg">arrow_back</span>
+                Estadísticas
+            </a>
+            <span class="text-text-muted/50">/</span>
+            <span class="text-text-main font-medium">Gestionar Alertas</span>
+        </div>
+
+        <!-- Header Card -->
+        <div class="bg-gradient-to-r from-primary to-indigo-500 rounded-2xl shadow-lg overflow-hidden mb-6 text-white relative">
+            <div class="absolute inset-0 bg-black/10"></div>
+            <div class="relative p-6 md:p-8 flex justify-between items-start gap-4">
+                <div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="material-symbols-outlined text-3xl">notifications</span>
+                        <h1 class="text-2xl md:text-3xl font-bold">Gestionar Alertas</h1>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-1">{{ sesion.titulo }}</h3>
+                    <p class="text-white/90">{{ sesion.clase.nombre }}</p>
+                </div>
+                <div class="bg-white/20 backdrop-blur-sm px-5 py-3 rounded-xl">
+                    <div class="text-sm text-white/90 mb-1">Total alertas</div>
+                    <div class="text-3xl font-bold">{{ alertas.count }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+            <div class="mb-5 p-4 rounded-xl flex items-center gap-3
+                {% if message.tags == 'error' %}bg-red-50 border border-red-200 text-red-700
+                {% elif message.tags == 'success' %}bg-green-50 border border-green-200 text-green-700
+                {% else %}bg-blue-50 border border-blue-200 text-blue-700{% endif %}">
+                <span class="material-symbols-outlined">{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}check_circle{% else %}info{% endif %}</span>
+                <span class="text-sm font-medium">{{ message }}</span>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Filters -->
+        <div class="bg-surface rounded-xl shadow-sm border border-border p-6 mb-6">
+            <div class="flex items-center gap-2 mb-5">
+                <span class="material-symbols-outlined text-primary">filter_list</span>
+                <h2 class="text-lg font-bold text-text-main">Filtros</h2>
+            </div>
+            <form method="get" class="flex gap-4 items-end flex-wrap bg-background p-4 rounded-xl border border-border">
+                <div class="flex-1 min-w-[200px]">
+                    <label class="block text-sm font-semibold text-text-main mb-2">Estudiante</label>
+                    <select name="estudiante" class="w-full py-2.5 px-4 rounded-lg border border-border bg-surface text-text-main text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all">
+                        <option value="">Todos</option>
+                        {% for est in estudiantes %}
+                        <option value="{{ est.id }}" {% if filtro_estudiante|stringformat:'s' == est.id|stringformat:'s' %}selected{% endif %}>{{ est.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="flex-1 min-w-[200px]">
+                    <label class="block text-sm font-semibold text-text-main mb-2">Estado</label>
+                    <select name="estado" class="w-full py-2.5 px-4 rounded-lg border border-border bg-surface text-text-main text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all">
+                        <option value="todas" {% if not filtro_estado or filtro_estado == 'todas' %}selected{% endif %}>Todas</option>
+                        <option value="pendientes" {% if filtro_estado == 'pendientes' %}selected{% endif %}>Pendientes</option>
+                        <option value="gestionadas" {% if filtro_estado == 'gestionadas' %}selected{% endif %}>Gestionadas</option>
+                    </select>
+                </div>
+                <button type="submit" class="py-2.5 px-5 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold transition-all shadow-sm flex items-center gap-2">
+                    <span class="material-symbols-outlined text-lg">search</span>
+                    Filtrar
+                </button>
+            </form>
+        </div>
+
+        <!-- Alerts Table -->
+        <div class="bg-surface rounded-xl shadow-sm border border-border overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gradient-to-r from-primary to-indigo-500 text-white">
+                        <tr>
+                            <th class="py-4 px-5 text-left text-xs uppercase tracking-wide font-bold">Estudiante</th>
+                            <th class="py-4 px-5 text-left text-xs uppercase tracking-wide font-bold">Tipo</th>
+                            <th class="py-4 px-5 text-left text-xs uppercase tracking-wide font-bold">Descripción</th>
+                            <th class="py-4 px-5 text-left text-xs uppercase tracking-wide font-bold">Fecha/Hora</th>
+                            <th class="py-4 px-5 text-left text-xs uppercase tracking-wide font-bold">Penalización</th>
+                            <th class="py-4 px-5 text-left text-xs uppercase tracking-wide font-bold">Estado</th>
+                            <th class="py-4 px-5 text-left text-xs uppercase tracking-wide font-bold w-[200px]">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border">
+                        {% if alertas %}
+                            {% for alerta in alertas %}
+                            <tr class="hover:bg-primary/5 transition-colors">
+                                <td class="py-4 px-5">
+                                    <div class="flex items-center gap-3">
+                                        <div class="size-10 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center text-white font-bold">
+                                            {{ alerta.estudiante.username|slice:":1"|upper }}
+                                        </div>
+                                        <div>
+                                            <strong class="text-text-main block">{{ alerta.estudiante.username }}</strong>
+                                            <small class="text-text-muted text-xs">{{ alerta.estudiante.email }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-5">
+                                    {% if alerta.tipo == 'amarilla' %}
+                                    <span class="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold bg-yellow-100 text-yellow-800 border border-yellow-200">
+                                        <span class="material-symbols-outlined text-sm">schedule</span>
+                                        Primera
+                                    </span>
+                                    {% elif alerta.tipo == 'naranja' %}
+                                    <span class="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold bg-orange-100 text-orange-800 border border-orange-200">
+                                        <span class="material-symbols-outlined text-sm">warning</span>
+                                        Segunda
+                                    </span>
+                                    {% else %}
+                                    <span class="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold bg-red-100 text-red-800 border border-red-200">
+                                        <span class="material-symbols-outlined text-sm">error</span>
+                                        Crítica
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-4 px-5 text-sm text-text-muted">{{ alerta.descripcion }}</td>
+                                <td class="py-4 px-5">
+                                    <div class="flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-lg text-text-muted">event</span>
+                                        <span class="text-sm text-text-main">{{ alerta.timestamp|date:"d/m/Y H:i" }}</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-5">
+                                    <span class="inline-flex items-center gap-1 py-1.5 px-3 rounded-lg text-sm font-bold bg-red-50 text-red-700 border border-red-200">
+                                        <span class="material-symbols-outlined text-lg">remove_circle</span>
+                                        -{{ alerta.penalizacion_puntos }} pts
+                                    </span>
+                                </td>
+                                <td class="py-4 px-5">
+                                    {% if alerta.gestionada %}
+                                    <div class="flex flex-col gap-1">
+                                        <span class="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold bg-green-100 text-green-800 border border-green-200 w-fit">
+                                            <span class="material-symbols-outlined text-sm">check_circle</span>
+                                            Gestionada
+                                        </span>
+                                        <small class="text-text-muted text-xs">
+                                            {% if alerta.gestionada_por %}por {{ alerta.gestionada_por.username }}{% endif %}
+                                        </small>
+                                    </div>
+                                    {% else %}
+                                    <span class="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold bg-yellow-100 text-yellow-800 border border-yellow-200 w-fit">
+                                        <span class="material-symbols-outlined text-sm">pending</span>
+                                        Pendiente
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-4 px-5">
+                                    <div class="flex gap-2 flex-wrap">
+                                        {% if not alerta.gestionada %}
+                                        <form method="post" class="inline-block">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="alerta_id" value="{{ alerta.id }}">
+                                            <input type="hidden" name="accion" value="gestionar">
+                                            <button type="submit" class="inline-flex items-center gap-1.5 py-2 px-4 rounded-lg bg-green-600 text-white text-sm font-semibold transition-all hover:bg-green-700 shadow-sm">
+                                                <span class="material-symbols-outlined text-lg">check</span>
+                                                Gestionar
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                        <form method="post" class="inline-block" onsubmit="return confirm('¿Eliminar esta alerta?');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="alerta_id" value="{{ alerta.id }}">
+                                            <input type="hidden" name="accion" value="eliminar">
+                                            <button type="submit" class="inline-flex items-center gap-1.5 py-2 px-4 rounded-lg border border-red-500 text-red-600 text-sm font-semibold transition-all hover:bg-red-500 hover:text-white shadow-sm">
+                                                <span class="material-symbols-outlined text-lg">delete</span>
+                                                Eliminar
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-16 px-5">
+                                    <span class="material-symbols-outlined text-6xl text-gray-300 mb-4">notifications</span>
+                                    <p class="text-text-muted text-lg mb-2">No hay alertas</p>
+                                    <p class="text-text-muted text-sm">Intenta cambiar los filtros</p>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

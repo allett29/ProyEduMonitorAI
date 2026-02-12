@@ -1,0 +1,51 @@
+{% for clase in clases %}
+<div
+    class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
+    <div class="p-6">
+        <div class="flex items-start justify-between mb-4">
+            <div
+                class="size-12 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center text-white">
+                <span class="material-symbols-outlined">school</span>
+            </div>
+            <button type="button"
+                    class="px-3 py-1 bg-gray-100 text-gray-600 rounded-lg text-xs font-mono hover:bg-gray-200 transition-colors copy-class-code"
+                    data-code="{{ clase.codigo }}"
+                    title="Copiar código de clase">
+                {{ clase.codigo }}
+            </button>
+        </div>
+        <h3 class="font-bold text-gray-900 text-lg mb-2">{{ clase.nombre }}</h3>
+        <p class="text-gray-500 text-sm line-clamp-2 mb-4">
+            {{ clase.descripcion|default:"Sin descripción" }}
+        </p>
+
+        <div class="flex items-center gap-4 text-sm text-gray-500 mb-4">
+            <span class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-lg">person</span>
+                {{ clase.profesor.username }}
+            </span>
+            <span class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-lg">group</span>
+                {{ clase.estudiantes.count }}
+            </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <a href="{% url 'admin_editar_clase' clase.id %}"
+                class="flex-1 px-4 py-2 text-center bg-primary/10 text-primary rounded-lg text-sm font-medium hover:bg-primary/20 transition-colors">
+                Gestionar
+            </a>
+            <a href="{% url 'admin_eliminar_clase' clase.id %}"
+                class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors" title="Eliminar">
+                <span class="material-symbols-outlined">delete</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="col-span-full text-center py-12 text-gray-500">
+    <span class="material-symbols-outlined text-5xl text-gray-300 mb-2 block">school</span>
+    No se encontraron clases
+</div>
+{% endfor %}
+

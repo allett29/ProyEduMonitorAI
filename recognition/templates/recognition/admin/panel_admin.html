@@ -1,0 +1,223 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - EduMonitor AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { "primary": "#667fea", "background": "#f6f6f8" },
+                    fontFamily: { "display": ["Lexend", "sans-serif"] }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-background font-display min-h-screen">
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="size-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-white">
+                        <span class="material-symbols-outlined">admin_panel_settings</span>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-gray-900">Panel de Administración</h1>
+                        <p class="text-xs text-gray-500">Hola, {{ request.user.username }}</p>
+                    </div>
+                </div>
+                <nav class="flex items-center gap-2">
+                    <a href="{% url 'admin_dashboard' %}"
+                        class="px-4 py-2 rounded-lg text-sm font-medium bg-primary/10 text-primary">Dashboard</a>
+                    <a href="{% url 'admin_usuarios' %}"
+                        class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Usuarios</a>
+                    <a href="{% url 'admin_clases' %}"
+                        class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Clases</a>
+                    <a href="{% url 'admin_estadisticas' %}"
+                        class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Estadísticas</a>
+                    <a href="{% url 'logout' %}"
+                        class="ml-2 px-4 py-2 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50">Cerrar
+                        Sesión</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Mensajes -->
+        {% if messages %}
+        {% for message in messages %}
+        <div class="mb-6 p-4 rounded-xl flex items-center gap-3
+                {% if message.tags == 'error' %}bg-red-50 border border-red-200 text-red-700
+                {% elif message.tags == 'success' %}bg-green-50 border border-green-200 text-green-700
+                {% else %}bg-blue-50 border border-blue-200 text-blue-700{% endif %}">
+            <span class="material-symbols-outlined">{% if message.tags == 'error' %}error{% elif message.tags ==
+                'success' %}check_circle{% else %}info{% endif %}</span>
+            <span class="font-medium">{{ message }}</span>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Usuarios -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between mb-4">
+                    <div
+                        class="size-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center">
+                        <span class="material-symbols-outlined text-white">group</span>
+                    </div>
+                    <span class="text-3xl font-bold text-gray-900">{{ total_usuarios }}</span>
+                </div>
+                <h3 class="text-gray-600 font-medium">Usuarios Totales</h3>
+                <div class="mt-2 flex gap-4 text-sm text-gray-500">
+                    <span>👨‍🏫 {{ total_profesores }}</span>
+                    <span>👨‍🎓 {{ total_estudiantes }}</span>
+                    <span>🔑 {{ total_admins }}</span>
+                </div>
+            </div>
+
+            <!-- Clases -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between mb-4">
+                    <div
+                        class="size-12 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center">
+                        <span class="material-symbols-outlined text-white">school</span>
+                    </div>
+                    <span class="text-3xl font-bold text-gray-900">{{ total_clases }}</span>
+                </div>
+                <h3 class="text-gray-600 font-medium">Clases Creadas</h3>
+                <div class="mt-2 text-sm text-gray-500">Con {{ total_sesiones }} sesiones</div>
+            </div>
+
+            <!-- Sesiones Activas -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between mb-4">
+                    <div
+                        class="size-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center">
+                        <span class="material-symbols-outlined text-white">play_circle</span>
+                    </div>
+                    <span class="text-3xl font-bold text-gray-900">{{ sesiones_activas }}</span>
+                </div>
+                <h3 class="text-gray-600 font-medium">Sesiones Activas</h3>
+                <div class="mt-2 text-sm text-green-600 font-medium">🟢 En progreso ahora</div>
+            </div>
+
+            <!-- Métricas -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between mb-4">
+                    <div
+                        class="size-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center">
+                        <span class="material-symbols-outlined text-white">insights</span>
+                    </div>
+                    <span class="text-3xl font-bold text-gray-900">{{ total_metricas }}</span>
+                </div>
+                <h3 class="text-gray-600 font-medium">Métricas Capturadas</h3>
+                <div class="mt-2 text-sm text-gray-500">{{ total_alertas }} alertas ({{ alertas_pendientes }}
+                    pendientes)</div>
+            </div>
+        </div>
+
+        <!-- Acciones Rápidas -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-8">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">Acciones Rápidas</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <a href="{% url 'admin_crear_usuario' %}"
+                    class="flex items-center gap-3 p-4 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white hover:shadow-lg transition-all">
+                    <span class="material-symbols-outlined">person_add</span>
+                    <span class="font-medium">Crear Usuario</span>
+                </a>
+                <a href="{% url 'admin_usuarios' %}"
+                    class="flex items-center gap-3 p-4 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">
+                    <span class="material-symbols-outlined">manage_accounts</span>
+                    <span class="font-medium">Gestionar Usuarios</span>
+                </a>
+                <a href="{% url 'admin_clases' %}"
+                    class="flex items-center gap-3 p-4 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">
+                    <span class="material-symbols-outlined">class</span>
+                    <span class="font-medium">Ver Clases</span>
+                </a>
+                <a href="/admin/"
+                    class="flex items-center gap-3 p-4 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="font-medium">Django Admin</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Usuarios Recientes y Actividad -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Usuarios Recientes -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-bold text-gray-900">Usuarios Recientes</h2>
+                    <a href="{% url 'admin_usuarios' %}" class="text-primary text-sm font-medium hover:underline">Ver
+                        todos</a>
+                </div>
+                <div class="space-y-3">
+                    {% for u in usuarios_recientes %}
+                    <div
+                        class="flex items-center justify-between p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="size-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold">
+                                {{ u.username|slice:":1"|upper }}
+                            </div>
+                            <div>
+                                <div class="font-medium text-gray-900">{{ u.username }}</div>
+                                <div class="text-xs text-gray-500">{{ u.email|default:"Sin email" }}</div>
+                            </div>
+                        </div>
+                        <span class="px-2 py-1 rounded-full text-xs font-medium
+                            {% if u.rol == 'admin' %}bg-purple-100 text-purple-700
+                            {% elif u.rol == 'profesor' %}bg-blue-100 text-blue-700
+                            {% else %}bg-green-100 text-green-700{% endif %}">
+                            {{ u.get_rol_display }}
+                        </span>
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-500 text-center py-4">No hay usuarios registrados</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Actividad Reciente -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <h2 class="text-lg font-bold text-gray-900 mb-4">Actividad Reciente</h2>
+                <div class="space-y-3 max-h-96 overflow-y-auto">
+                    {% for metrica in actividad_reciente %}
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50">
+                        <div class="size-8 rounded-full 
+                            {% if metrica.score_atencion >= 70 %}bg-green-100 text-green-600
+                            {% elif metrica.score_atencion >= 40 %}bg-yellow-100 text-yellow-600
+                            {% else %}bg-red-100 text-red-600{% endif %} 
+                            flex items-center justify-center text-sm font-bold">
+                            {{ metrica.score_atencion|floatformat:0 }}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-medium text-gray-900 truncate">{{ metrica.estudiante.username }}</div>
+                            <div class="text-xs text-gray-500 truncate">{{ metrica.sesion.titulo }}</div>
+                        </div>
+                        <div class="text-xs text-gray-400">{{ metrica.timestamp|timesince }}</div>
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-500 text-center py-4">No hay actividad reciente</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

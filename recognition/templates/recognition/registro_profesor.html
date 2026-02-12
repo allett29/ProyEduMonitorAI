@@ -1,0 +1,184 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Profesor - EduMonitor AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#667fea",
+                        "background": "#f6f6f8",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background font-display antialiased text-slate-900 transition-colors duration-200">
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 bg-white px-10 py-3 sticky top-0 z-50">
+            <div class="flex items-center gap-4">
+                <div class="size-8 text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-3xl">school</span>
+                </div>
+                <h2 class="text-slate-900 text-xl font-bold leading-tight tracking-[-0.015em]">EduMonitor AI</h2>
+            </div>
+            <div class="flex flex-1 justify-end gap-8">
+                <a href="{% url 'login' %}" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-6 bg-primary/10 hover:bg-primary/20 text-primary text-sm font-bold leading-normal tracking-[0.015em] transition-colors">
+                    <span class="truncate">Iniciar Sesión</span>
+                </a>
+            </div>
+        </header>
+        
+        <main class="flex-grow flex items-center justify-center px-4 py-12">
+            <div class="w-full max-w-[520px] bg-white rounded-2xl shadow-xl border border-slate-100 p-8 sm:p-10 relative overflow-hidden">
+                <!-- Barra de gradiente superior -->
+                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-primary to-purple-600"></div>
+                
+                <div class="flex flex-col items-center text-center mb-8">
+                    <div class="size-16 rounded-full bg-primary/10 flex items-center justify-center mb-4 text-primary">
+                        <span class="material-symbols-outlined text-3xl">person_add</span>
+                    </div>
+                    <div class="mb-2">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary/10 text-primary uppercase tracking-wide">
+                            Profesor
+                        </span>
+                    </div>
+                    <h1 class="text-3xl font-bold text-slate-900 tracking-tight mb-2">Registro de Profesor</h1>
+                    <p class="text-slate-500 text-sm">Únete a nuestra plataforma de monitoreo educativo con IA</p>
+                </div>
+                
+                <!-- Mensajes -->
+                {% if messages %}
+                    {% for message in messages %}
+                        {% if message.tags == 'error' or message.tags == 'success' %}
+                        <div class="mb-6 p-4 rounded-lg flex items-center gap-3
+                            {% if message.tags == 'error' %}bg-red-50 border border-red-200 text-red-700
+                            {% else %}bg-green-50 border border-green-200 text-green-700{% endif %}">
+                            <span class="material-symbols-outlined text-lg">
+                                {% if message.tags == 'error' %}error{% else %}check_circle{% endif %}
+                            </span>
+                            <span class="text-sm font-medium">{{ message }}</span>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+                
+                <form method="POST" action="{% url 'registro_profesor' %}" class="space-y-5">
+                    {% csrf_token %}
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div class="space-y-2">
+                            <label class="text-sm font-semibold text-slate-700" for="first_name">Nombre</label>
+                            <div class="relative">
+                                <input type="text" 
+                                       id="first_name" 
+                                       name="first_name"
+                                       placeholder="ej. María"
+                                       class="form-input block w-full rounded-lg border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary sm:text-sm h-12 px-4">
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-sm font-semibold text-slate-700" for="last_name">Apellido</label>
+                            <div class="relative">
+                                <input type="text" 
+                                       id="last_name" 
+                                       name="last_name"
+                                       placeholder="ej. García"
+                                       class="form-input block w-full rounded-lg border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary sm:text-sm h-12 px-4">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label class="text-sm font-semibold text-slate-700" for="username">Nombre de usuario <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <input type="text" 
+                                   id="username" 
+                                   name="username"
+                                   required
+                                   autofocus
+                                   placeholder="ej. mgarcia_profe"
+                                   class="form-input block w-full rounded-lg border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary sm:text-sm h-12 px-4">
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label class="text-sm font-semibold text-slate-700" for="email">Correo <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <input type="email" 
+                                   id="email" 
+                                   name="email"
+                                   required
+                                   placeholder="nombre@escuela.edu"
+                                   class="form-input block w-full rounded-lg border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary sm:text-sm h-12 px-4">
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label class="text-sm font-semibold text-slate-700" for="password">Contraseña <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <input type="password" 
+                                   id="password" 
+                                   name="password"
+                                   required
+                                   minlength="8"
+                                   placeholder="Mínimo 8 caracteres"
+                                   class="form-input block w-full rounded-lg border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary sm:text-sm h-12 px-4">
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">Debe tener al menos 8 caracteres.</p>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label class="text-sm font-semibold text-slate-700" for="password2">Confirmar contraseña <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <input type="password" 
+                                   id="password2" 
+                                   name="password2"
+                                   required
+                                   minlength="8"
+                                   placeholder="Repite tu contraseña"
+                                   class="form-input block w-full rounded-lg border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary sm:text-sm h-12 px-4">
+                        </div>
+                    </div>
+                    
+                    <div class="pt-2">
+                        <button type="submit" class="group relative flex w-full justify-center rounded-lg bg-gradient-to-r from-primary to-purple-600 px-4 py-3.5 text-sm font-bold text-white shadow-sm hover:from-indigo-500 hover:to-purple-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-all duration-200">
+                            Crear cuenta de profesor
+                            <span class="absolute inset-y-0 right-0 flex items-center pr-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                <span class="material-symbols-outlined text-lg">arrow_forward</span>
+                            </span>
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="mt-8 text-center">
+                    <p class="text-sm text-slate-500">
+                        ¿Ya tienes una cuenta? 
+                        <a class="font-semibold text-primary hover:text-indigo-500 hover:underline" href="{% url 'login' %}">Iniciar sesión</a>
+                    </p>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="py-6 text-center">
+            <a href="{% url 'landing_page' %}" class="text-slate-400 hover:text-primary transition-colors text-sm font-medium flex items-center justify-center gap-1">
+                <span class="material-symbols-outlined text-sm">arrow_back</span>
+                Volver al inicio
+            </a>
+            <p class="text-xs text-slate-400 mt-4">© 2024 EduMonitor AI. Todos los derechos reservados.</p>
+        </footer>
+    </div>
+</body>
+</html>

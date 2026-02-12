@@ -1,0 +1,107 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unirse a Clase - EduMonitor AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#667fea",
+                        "background": "#f6f6f8",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background font-display antialiased min-h-screen flex flex-col items-center justify-center py-10 px-4">
+    <div class="w-full max-w-md">
+        <!-- Card -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-primary to-emerald-500 p-6 text-center">
+                <div class="size-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
+                    <span class="material-symbols-outlined text-white text-4xl">group_add</span>
+                </div>
+                <h1 class="text-2xl font-bold text-white mb-1">Unirse a una Clase</h1>
+                <p class="text-white/80 text-sm">Ingresa el código que te proporcionó tu profesor</p>
+            </div>
+            
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                <div class="mx-6 mt-6 p-4 rounded-lg flex items-center gap-3
+                    {% if message.tags == 'error' %}bg-red-50 border border-red-200 text-red-700
+                    {% elif message.tags == 'success' %}bg-green-50 border border-green-200 text-green-700
+                    {% else %}bg-blue-50 border border-blue-200 text-blue-700{% endif %}">
+                    <span class="material-symbols-outlined text-lg">
+                        {% if message.tags == 'error' %}error{% elif message.tags == 'success' %}check_circle{% else %}info{% endif %}
+                    </span>
+                    <span class="text-sm font-medium">{{ message }}</span>
+                </div>
+                {% endfor %}
+            {% endif %}
+            
+            <!-- Form -->
+            <form method="POST" action="{% url 'unirse_clase' %}" class="p-6 space-y-6">
+                {% csrf_token %}
+                
+                <div class="flex flex-col gap-2">
+                    <label for="codigo_clase" class="text-gray-900 text-sm font-medium">Código de Clase <span class="text-red-500">*</span></label>
+                    <div class="flex w-full items-stretch rounded-xl ring-1 ring-primary/30 focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-1 transition-all shadow-sm">
+                        <input type="text" 
+                               id="codigo_clase" 
+                               name="codigo_clase" 
+                               required
+                               autofocus
+                               maxlength="10"
+                               placeholder="ABC123"
+                               oninput="this.value = this.value.toUpperCase()"
+                               class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-l-xl text-gray-900 border-0 bg-white h-14 placeholder:text-gray-400 pl-4 text-xl font-mono font-bold tracking-[0.3em] text-center focus:ring-0 uppercase">
+                        <div class="text-primary flex bg-white items-center justify-center pr-4 rounded-r-xl pl-2">
+                            <span class="material-symbols-outlined">vpn_key</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 text-center mt-1">Código de 6 caracteres proporcionado por tu profesor</p>
+                </div>
+                
+                <button type="submit" class="w-full h-14 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold text-lg shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50 transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 flex justify-center items-center gap-2 group">
+                    <span>Unirme a la Clase</span>
+                    <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform text-[20px]">arrow_forward</span>
+                </button>
+            </form>
+            
+            <!-- Footer -->
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-100">
+                <a href="{% url 'mis_clases_estudiante' %}" class="flex items-center justify-center gap-2 text-gray-500 hover:text-primary transition-colors text-sm font-medium no-underline">
+                    <span class="material-symbols-outlined text-lg">arrow_back</span>
+                    Volver a Mis Clases
+                </a>
+            </div>
+        </div>
+        
+        <!-- Info Card -->
+        <div class="mt-6 bg-blue-50 rounded-xl p-4 border border-blue-100">
+            <div class="flex gap-3">
+                <span class="material-symbols-outlined text-primary mt-0.5">info</span>
+                <div>
+                    <h4 class="text-sm font-bold text-gray-900 mb-1">¿No tienes un código?</h4>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        Contacta a tu profesor para obtener el código de acceso de tu clase. El código tiene 6 caracteres y es único para cada clase.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

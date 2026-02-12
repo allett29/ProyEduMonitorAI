@@ -1,0 +1,188 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Estudiante - EduMonitor AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#667fea",
+                        "background": "#f6f6f8",
+                        "card": "#ffffff",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"],
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background font-display text-[#0e111b] transition-colors duration-200 min-h-screen flex flex-col justify-center items-center py-10 px-4">
+    <div class="w-full max-w-[520px] bg-card rounded-2xl shadow-xl overflow-hidden border border-[#d1d5e6]/30">
+        <div class="p-8 pb-4">
+            <div class="flex flex-col gap-3 text-center items-center">
+                <div class="h-16 w-16 bg-primary/10 rounded-full flex items-center justify-center mb-2">
+                    <span class="material-symbols-outlined text-primary text-4xl">psychology</span>
+                </div>
+                <h1 class="text-[#0e111b] text-3xl font-black leading-tight tracking-[-0.033em]">
+                    Registro de Estudiante
+                </h1>
+                <p class="text-[#505d95] text-base font-normal leading-normal">
+                    Únete a tu clase y comienza a aprender de forma inteligente.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Mensajes -->
+        {% if messages %}
+            {% for message in messages %}
+                {% if message.tags == 'error' or message.tags == 'success' %}
+                <div class="mx-8 mb-4 p-4 rounded-lg flex items-center gap-3
+                    {% if message.tags == 'error' %}bg-red-50 border border-red-200 text-red-700
+                    {% else %}bg-green-50 border border-green-200 text-green-700{% endif %}">
+                    <span class="material-symbols-outlined text-lg">
+                        {% if message.tags == 'error' %}error{% else %}check_circle{% endif %}
+                    </span>
+                    <span class="text-sm font-medium">{{ message }}</span>
+                </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+        
+        <form method="POST" action="{% url 'registro_estudiante' %}" class="px-8 pb-8 pt-2 flex flex-col gap-5">
+            {% csrf_token %}
+            
+            <label class="flex flex-col w-full">
+                <p class="text-[#0e111b] text-sm font-medium leading-normal pb-2">Nombre de usuario <span class="text-red-500">*</span></p>
+                <div class="relative">
+                    <input type="text" 
+                           id="username" 
+                           name="username" 
+                           required 
+                           autofocus
+                           placeholder="Ingresa tu nombre de usuario"
+                           class="form-input flex w-full rounded-xl text-[#0e111b] focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-[#d1d5e6] bg-[#f8f9fb] focus:border-primary h-12 placeholder:text-[#505d95] pl-4 pr-10 text-base font-normal leading-normal transition-all">
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#505d95]">
+                        <span class="material-symbols-outlined text-[20px]">person</span>
+                    </div>
+                </div>
+            </label>
+            
+            <label class="flex flex-col w-full">
+                <p class="text-[#0e111b] text-sm font-medium leading-normal pb-2">Correo electrónico <span class="text-red-500">*</span></p>
+                <div class="relative">
+                    <input type="email" 
+                           id="email" 
+                           name="email" 
+                           required
+                           placeholder="estudiante@escuela.edu"
+                           class="form-input flex w-full rounded-xl text-[#0e111b] focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-[#d1d5e6] bg-[#f8f9fb] focus:border-primary h-12 placeholder:text-[#505d95] pl-4 pr-10 text-base font-normal leading-normal transition-all">
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#505d95]">
+                        <span class="material-symbols-outlined text-[20px]">mail</span>
+                    </div>
+                </div>
+            </label>
+            
+            <label class="flex flex-col w-full group">
+                <div class="flex justify-between items-center pb-2">
+                    <p class="text-[#0e111b] text-sm font-medium leading-normal">Código de clase <span class="text-red-500">*</span></p>
+                    <span class="text-xs text-primary font-medium bg-primary/10 px-2 py-0.5 rounded">Requerido</span>
+                </div>
+                <div class="flex w-full items-stretch rounded-xl ring-1 ring-primary/30 focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-1 transition-all shadow-sm">
+                    <input type="text" 
+                           id="codigo_clase" 
+                           name="codigo_clase" 
+                           required
+                           maxlength="10"
+                           placeholder="Código de 6 dígitos"
+                           oninput="this.value = this.value.toUpperCase()"
+                           class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-l-xl text-[#0e111b] border-0 bg-white h-12 placeholder:text-[#505d95] pl-4 text-base font-normal leading-normal focus:ring-0 uppercase">
+                    <div class="text-primary flex bg-white items-center justify-center pr-4 rounded-r-xl pl-2">
+                        <span class="material-symbols-outlined">vpn_key</span>
+                    </div>
+                </div>
+                <p class="text-xs text-[#505d95] mt-1.5 ml-1">Pide a tu profesor la clave única de la clase.</p>
+            </label>
+            
+            <label class="flex flex-col w-full">
+                <p class="text-[#0e111b] text-sm font-medium leading-normal pb-2">Contraseña <span class="text-red-500">*</span></p>
+                <div class="flex w-full items-stretch rounded-xl border border-[#d1d5e6] bg-[#f8f9fb] overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/50 transition-all">
+                    <input type="password" 
+                           id="password" 
+                           name="password" 
+                           required 
+                           minlength="8"
+                           placeholder="Mínimo 8 caracteres"
+                           class="form-input flex w-full min-w-0 flex-1 border-none bg-transparent h-12 placeholder:text-[#505d95] px-4 text-base font-normal leading-normal text-[#0e111b] focus:ring-0">
+                    <button type="button" onclick="togglePassword('password', 'toggleIcon1')" class="text-[#505d95] flex items-center justify-center px-4 hover:text-[#0e111b] transition-colors cursor-pointer focus:outline-none">
+                        <span class="material-symbols-outlined" id="toggleIcon1">visibility</span>
+                    </button>
+                </div>
+            </label>
+            
+            <label class="flex flex-col w-full">
+                <p class="text-[#0e111b] text-sm font-medium leading-normal pb-2">Confirmar contraseña <span class="text-red-500">*</span></p>
+                <div class="flex w-full items-stretch rounded-xl border border-[#d1d5e6] bg-[#f8f9fb] overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/50 transition-all">
+                    <input type="password" 
+                           id="password2" 
+                           name="password2" 
+                           required 
+                           minlength="8"
+                           placeholder="Repite tu contraseña"
+                           class="form-input flex w-full min-w-0 flex-1 border-none bg-transparent h-12 placeholder:text-[#505d95] px-4 text-base font-normal leading-normal text-[#0e111b] focus:ring-0">
+                    <button type="button" onclick="togglePassword('password2', 'toggleIcon2')" class="text-[#505d95] flex items-center justify-center px-4 hover:text-[#0e111b] transition-colors cursor-pointer focus:outline-none">
+                        <span class="material-symbols-outlined" id="toggleIcon2">visibility_off</span>
+                    </button>
+                </div>
+            </label>
+            
+            <div class="pt-4">
+                <button type="submit" class="w-full h-14 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold text-lg shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50 transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 flex justify-center items-center gap-2 group">
+                    <span>Registrarse</span>
+                    <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform text-[20px]">arrow_forward</span>
+                </button>
+            </div>
+            
+            <div class="flex justify-center items-center pt-2">
+                <p class="text-[#505d95] text-sm font-normal">
+                    ¿Ya tienes una cuenta? 
+                    <a class="text-primary font-medium hover:text-emerald-500 transition-colors ml-1 underline decoration-primary/30 underline-offset-4" href="{% url 'login' %}">Inicia sesión</a>
+                </p>
+            </div>
+        </form>
+    </div>
+    
+    <div class="mt-6 flex justify-center">
+        <a href="{% url 'landing_page' %}" class="text-[#505d95] hover:text-primary transition-colors text-sm font-medium flex items-center gap-1">
+            <span class="material-symbols-outlined text-sm">arrow_back</span>
+            Volver al inicio
+        </a>
+    </div>
+    
+    <div class="mt-8 opacity-60">
+        <p class="text-xs text-[#505d95] font-display">© 2024 EduMonitor AI. Todos los derechos reservados.</p>
+    </div>
+
+    <script>
+        function togglePassword(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = 'visibility_off';
+            } else {
+                input.type = 'password';
+                icon.textContent = 'visibility';
+            }
+        }
+    </script>
+</body>
+</html>

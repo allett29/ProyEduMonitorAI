@@ -1,0 +1,253 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Clases - Estudiante | EduMonitor AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#667fea",
+                        "primary-dark": "#5065c7",
+                        "background": "#f6f6f8",
+                        "surface": "#ffffff",
+                        "border": "#e8eaf3",
+                        "text-main": "#0e111b",
+                        "text-sub": "#505d95",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"],
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background min-h-screen flex flex-col transition-colors duration-200">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 w-full bg-surface/95 backdrop-blur-sm border-b border-border px-6 py-3 shadow-sm">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="size-9 bg-primary/10 rounded-xl flex items-center justify-center text-primary transition-all hover:bg-primary/20">
+                    <span class="material-symbols-outlined text-2xl">auto_stories</span>
+                </div>
+                <h1 class="text-text-main text-xl font-bold tracking-tight">EduMonitor AI</h1>
+            </div>
+            <div class="flex flex-1 items-center justify-end gap-6 md:gap-10">
+                <nav class="hidden md:flex items-center gap-8">
+                    <a class="text-primary font-semibold text-sm leading-normal" href="{% url 'mis_clases_estudiante' %}">Panel</a>
+                </nav>
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'unirse_clase' %}" class="hidden sm:flex h-10 px-5 items-center justify-center rounded-lg bg-primary hover:bg-primary-dark text-white text-sm font-bold shadow-sm transition-colors cursor-pointer group">
+                        <span class="material-symbols-outlined text-[18px] mr-2 transition-transform group-hover:rotate-90">add</span>
+                        <span class="truncate">Unirse a Clase</span>
+                    </a>
+                    <div class="relative cursor-pointer">
+                        <div class="bg-primary/20 rounded-full size-10 flex items-center justify-center text-primary font-bold">
+                            {{ user.username|slice:":2"|upper }}
+                        </div>
+                        <div class="absolute bottom-0 right-0 size-3 bg-green-500 rounded-full border-2 border-surface"></div>
+                    </div>
+                    <a href="{% url 'logout' %}" class="text-text-sub hover:text-red-500 transition-colors text-sm font-medium hidden sm:block">Salir</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Welcome Section -->
+        <section class="flex flex-col gap-8 mb-10">
+            <div class="flex flex-col gap-2">
+                <h2 class="text-text-main text-3xl md:text-4xl font-black tracking-tight">Hola de nuevo, {{ user.get_full_name|default:user.username }} 👋</h2>
+                <p class="text-text-sub text-lg font-normal">¿Listo para concentrarte? Aquí tienes tus clases inscritas.</p>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
+                <div class="bg-surface rounded-xl p-5 border border-border shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex flex-col justify-between h-32 relative overflow-hidden group">
+                    <div class="absolute right-0 top-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                        <span class="material-symbols-outlined text-6xl text-primary">psychology</span>
+                    </div>
+                    <div>
+                        <p class="text-text-sub text-sm font-medium">Clases Inscritas</p>
+                    </div>
+                    <div class="flex items-end gap-3">
+                        <p class="text-text-main text-3xl font-bold leading-none">{{ inscripciones|length }}</p>
+                    </div>
+                </div>
+                <div class="bg-surface rounded-xl p-5 border border-border shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex flex-col justify-between h-32 relative overflow-hidden group">
+                    <div class="absolute right-0 top-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                        <span class="material-symbols-outlined text-6xl text-orange-500">school</span>
+                    </div>
+                    <div>
+                        <p class="text-text-sub text-sm font-medium">Sesiones Disponibles</p>
+                    </div>
+                    <div class="flex items-end gap-3">
+                        <p class="text-text-main text-3xl font-bold leading-none">--</p>
+                        <span class="text-text-sub text-xs font-medium pb-1">este semestre</span>
+                    </div>
+                </div>
+                <div class="bg-surface rounded-xl p-5 border border-border shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex flex-col justify-between h-32 relative overflow-hidden group">
+                    <div class="absolute right-0 top-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                        <span class="material-symbols-outlined text-6xl text-blue-500">local_fire_department</span>
+                    </div>
+                    <div>
+                        <p class="text-text-sub text-sm font-medium">Estado</p>
+                    </div>
+                    <div class="flex items-end gap-3">
+                        <p class="text-text-main text-3xl font-bold leading-none">Activo</p>
+                        <span class="text-green-600 bg-green-100 text-xs font-bold px-2 py-0.5 rounded-full flex items-center">
+                            <span class="material-symbols-outlined text-[14px] mr-0.5">check_circle</span>Listo
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+            <div class="mb-5 p-4 rounded-xl flex items-center gap-3
+                {% if message.tags == 'error' %}bg-red-50 border border-red-200 text-red-700
+                {% elif message.tags == 'success' %}bg-green-50 border border-green-200 text-green-700
+                {% else %}bg-blue-50 border border-blue-200 text-blue-700{% endif %}">
+                <span class="material-symbols-outlined text-lg">
+                    {% if message.tags == 'error' %}error{% elif message.tags == 'success' %}check_circle{% else %}info{% endif %}
+                </span>
+                <span class="text-sm font-medium">{{ message }}</span>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Classes Section -->
+        <section class="flex flex-col gap-6">
+            <div class="flex items-center justify-between">
+                <h3 class="text-text-main text-2xl font-bold tracking-tight">Mis Clases</h3>
+                <a href="{% url 'unirse_clase' %}" class="sm:hidden text-primary text-sm font-bold flex items-center">
+                    Unirse <span class="material-symbols-outlined ml-1 text-sm">arrow_forward</span>
+                </a>
+            </div>
+            
+            {% if inscripciones %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="clasesGrid">
+                {% for inscripcion in inscripciones %}
+                <article class="course-card flex flex-col bg-surface rounded-2xl overflow-hidden border border-border shadow-sm hover:shadow-md transition-shadow duration-300" data-nombre="{{ inscripcion.clase.nombre|lower }}" data-descripcion="{{ inscripcion.clase.descripcion|lower|default:'' }}">
+                    <div class="h-32 w-full bg-gradient-to-r {% cycle 'from-blue-500 to-indigo-600' 'from-amber-500 to-orange-600' 'from-violet-500 to-purple-600' 'from-emerald-500 to-teal-600' 'from-rose-500 to-pink-600' %} relative">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                        <div class="absolute bottom-3 left-4 text-white flex items-center gap-2">
+                            <span class="material-symbols-outlined">school</span>
+                            <span class="font-bold text-sm tracking-wide uppercase">{{ inscripcion.clase.profesor.username }}</span>
+                        </div>
+                        <div class="absolute top-3 right-3">
+                            <span class="code-badge bg-white/90 backdrop-blur text-text-main text-[10px] font-mono px-2 py-1 rounded uppercase tracking-wider cursor-pointer hover:bg-white transition-colors" data-code="{{ inscripcion.clase.codigo }}">{{ inscripcion.clase.codigo }}</span>
+                        </div>
+                    </div>
+                    <div class="p-5 flex flex-col flex-1 gap-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="text-lg font-bold text-text-main leading-tight mb-1">{{ inscripcion.clase.nombre }}</h4>
+                                <p class="text-sm text-text-sub font-medium">Prof. {{ inscripcion.clase.profesor.get_full_name|default:inscripcion.clase.profesor.username }}</p>
+                            </div>
+                        </div>
+                        {% if inscripcion.clase.descripcion %}
+                        <p class="text-sm text-text-sub line-clamp-2">{{ inscripcion.clase.descripcion }}</p>
+                        {% endif %}
+                        <div class="flex items-center gap-3 bg-blue-50 p-3 rounded-lg border border-blue-100">
+                            <div class="relative size-10 flex items-center justify-center">
+                                <svg class="size-full -rotate-90" viewBox="0 0 36 36">
+                                    <path class="text-blue-200" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4"></path>
+                                    <path class="text-primary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="85, 100" stroke-width="4"></path>
+                                </svg>
+                                <span class="material-symbols-outlined text-primary text-lg absolute">visibility</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-xs text-text-sub font-medium">Unido el</span>
+                                <span class="text-sm font-bold text-text-main">{{ inscripcion.fecha_union|date:"d M Y" }}</span>
+                            </div>
+                        </div>
+                        <a href="{% url 'detalle_clase' inscripcion.clase.id %}" class="mt-auto w-full py-2.5 bg-primary hover:bg-primary-dark text-white rounded-lg font-bold text-sm shadow-sm hover:shadow transition-all flex items-center justify-center gap-2 group no-underline">
+                            Entrar a Clase
+                            <span class="material-symbols-outlined text-lg transition-transform group-hover:translate-x-1">login</span>
+                        </a>
+                    </div>
+                </article>
+                {% endfor %}
+                
+                <!-- Join Class Card -->
+                <article class="flex flex-col items-center justify-center bg-background rounded-2xl border-2 border-dashed border-border p-6 min-h-[360px] cursor-pointer hover:border-primary/50 hover:bg-surface/50 transition-all group">
+                    <a href="{% url 'unirse_clase' %}" class="flex flex-col items-center no-underline">
+                        <div class="size-16 rounded-full bg-surface border border-border flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-sm">
+                            <span class="material-symbols-outlined text-3xl text-text-sub group-hover:text-primary transition-colors">add</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-text-main mb-1">¡Sigue aprendiendo!</h4>
+                        <p class="text-sm text-text-sub text-center max-w-[200px]">Únete a una nueva clase</p>
+                    </a>
+                </article>
+            </div>
+            {% else %}
+            <!-- Empty State -->
+            <div class="text-center py-20 px-5 bg-surface rounded-2xl shadow-lg border border-border">
+                <div class="w-24 h-24 mx-auto mb-5 bg-gray-100 rounded-full flex items-center justify-center">
+                    <span class="material-symbols-outlined text-5xl text-gray-300">school</span>
+                </div>
+                <h3 class="text-2xl font-bold text-text-main mb-3">No estás inscrito en ninguna clase</h3>
+                <p class="text-text-sub mb-6 max-w-md mx-auto">Pídele a tu profesor el código de acceso para unirte a una clase.</p>
+                <a href="{% url 'unirse_clase' %}" class="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white font-bold py-3 px-8 rounded-xl shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl no-underline">
+                    <span class="material-symbols-outlined">add</span>
+                    Unirme a Mi Primera Clase
+                </a>
+            </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <script>
+        // Search functionality
+        document.getElementById('searchInput')?.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.course-card');
+            
+            cards.forEach(card => {
+                const nombre = card.dataset.nombre || '';
+                const descripcion = card.dataset.descripcion || '';
+                
+                if (nombre.includes(searchTerm) || descripcion.includes(searchTerm)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // Copy code functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const codeBadges = document.querySelectorAll('.code-badge');
+            
+            codeBadges.forEach(function(badge) {
+                badge.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    
+                    const code = this.dataset.code;
+                    navigator.clipboard.writeText(code).then(() => {
+                        const originalText = this.textContent;
+                        this.textContent = '¡Copiado!';
+                        this.classList.add('bg-green-100', 'text-green-700');
+                        
+                        setTimeout(() => {
+                            this.textContent = originalText;
+                            this.classList.remove('bg-green-100', 'text-green-700');
+                        }, 2000);
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

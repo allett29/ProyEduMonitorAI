@@ -1,0 +1,191 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Clases - EduMonitor AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { "primary": "#667fea", "background": "#f6f6f8" }, fontFamily: { "display": ["Lexend", "sans-serif"] } } }
+        }
+    </script>
+</head>
+
+<body class="bg-background font-display min-h-screen">
+    <header class="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="size-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-white">
+                        <span class="material-symbols-outlined">admin_panel_settings</span>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-gray-900">Gestión de Clases</h1>
+                        <p class="text-xs text-gray-500">{{ total_clases }} clases registradas</p>
+                    </div>
+                </div>
+                <nav class="flex items-center gap-2">
+                    <a href="{% url 'admin_dashboard' %}"
+                        class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Dashboard</a>
+                    <a href="{% url 'admin_usuarios' %}"
+                        class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Usuarios</a>
+                    <a href="{% url 'admin_clases' %}"
+                        class="px-4 py-2 rounded-lg text-sm font-medium bg-primary/10 text-primary">Clases</a>
+                    <a href="{% url 'admin_estadisticas' %}"
+                        class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Estadísticas</a>
+                    <a href="{% url 'logout' %}"
+                        class="ml-2 px-4 py-2 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50">Cerrar
+                        Sesión</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% if messages %}
+        {% for message in messages %}
+        <div
+            class="mb-6 p-4 rounded-xl flex items-center gap-3 {% if message.tags == 'error' %}bg-red-50 text-red-700{% elif message.tags == 'success' %}bg-green-50 text-green-700{% else %}bg-blue-50 text-blue-700{% endif %}">
+            <span class="material-symbols-outlined">{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}check_circle{% else %}info{% endif %}</span>
+            <span class="font-medium">{{ message }}</span>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- Toolbar -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
+            <form method="GET" class="flex flex-wrap items-center gap-4">
+                <div class="flex-1 min-w-64">
+                    <div class="relative">
+                        <span
+                            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">search</span>
+                        <input type="text" name="q" value="{{ busqueda }}"
+                            placeholder="Buscar clase, código, profesor..."
+                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                    </div>
+                </div>
+                <select name="profesor"
+                    class="px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                    <option value="">Todos los profesores</option>
+                    {% for p in profesores %}
+                    <option value="{{ p.id }}" {% if profesor_filtro == p.id|stringformat:"i" %}selected{% endif %}>{{ p.username }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="estado"
+                    class="px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                    <option value="" {% if not estado_filtro %}selected{% endif %}>Todas las clases</option>
+                    <option value="activa" {% if estado_filtro == 'activa' %}selected{% endif %}>Solo activas</option>
+                    <option value="inactiva" {% if estado_filtro == 'inactiva' %}selected{% endif %}>Solo inactivas</option>
+                </select>
+                <button type="submit"
+                    class="px-5 py-2.5 bg-gray-100 text-gray-700 rounded-xl font-medium hover:bg-gray-200 transition-colors">
+                    Filtrar
+                </button>
+            </form>
+        </div>
+
+        <!-- Header acciones y grid -->
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-semibold text-gray-700">Clases registradas</h2>
+            <a href="{% url 'admin_crear_clase' %}"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-sm font-medium hover:shadow-md transition-all">
+                <span class="material-symbols-outlined text-base">add</span>
+                Nueva Clase
+            </a>
+        </div>
+
+        <div id="clases-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% include 'recognition/admin/partials/_clases_grid.html' %}
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            const searchInput = document.querySelector('input[name="q"]');
+            const profesorSelect = document.querySelector('select[name="profesor"]');
+            const estadoSelect = document.querySelector('select[name="estado"]');
+            const grid = document.getElementById('clases-grid');
+
+            if (!searchInput || !grid) return;
+
+            let timeoutId = null;
+
+            function buildQuery() {
+                const params = new URLSearchParams();
+                if (searchInput.value.trim()) params.set('q', searchInput.value.trim());
+                if (profesorSelect && profesorSelect.value) params.set('profesor', profesorSelect.value);
+                if (estadoSelect && estadoSelect.value) params.set('estado', estadoSelect.value);
+                params.set('ajax', '1');
+                return params.toString();
+            }
+
+            function attachCopyHandlers() {
+                const buttons = grid.querySelectorAll('.copy-class-code');
+                buttons.forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const code = btn.getAttribute('data-code') || '';
+                        try {
+                            if (navigator.clipboard && navigator.clipboard.writeText) {
+                                await navigator.clipboard.writeText(code);
+                            } else {
+                                const temp = document.createElement('textarea');
+                                temp.value = code;
+                                document.body.appendChild(temp);
+                                temp.select();
+                                document.execCommand('copy');
+                                document.body.removeChild(temp);
+                            }
+                            btn.textContent = 'Copiado';
+                            setTimeout(() => {
+                                btn.textContent = code;
+                            }, 1000);
+                        } catch (e) {
+                            console.error('No se pudo copiar el código', e);
+                        }
+                    });
+                });
+            }
+
+            async function fetchClases() {
+                const query = buildQuery();
+                const url = `${window.location.pathname}?${query}`;
+
+                try {
+                    const response = await fetch(url, {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+                    if (!response.ok) return;
+                    const html = await response.text();
+                    grid.innerHTML = html;
+                    attachCopyHandlers();
+                } catch (e) {
+                    console.error('Error actualizando clases:', e);
+                }
+            }
+
+            function debounceFetch() {
+                if (timeoutId) clearTimeout(timeoutId);
+                timeoutId = setTimeout(fetchClases, 300);
+            }
+
+            searchInput.addEventListener('input', debounceFetch);
+            if (profesorSelect) profesorSelect.addEventListener('change', fetchClases);
+            if (estadoSelect) estadoSelect.addEventListener('change', fetchClases);
+
+            // Inicializar handlers de copia al cargar la página
+            attachCopyHandlers();
+        })();
+    </script>
+</body>
+
+</html>

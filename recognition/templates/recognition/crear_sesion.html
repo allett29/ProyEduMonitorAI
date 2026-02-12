@@ -1,0 +1,282 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Sesión - {{ clase.nombre }} | EduMonitor AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#667fea",
+                        "background": "#f6f6f8",
+                        "surface": "#ffffff",
+                        "border": "#e8eaf3",
+                        "text-main": "#0e111b",
+                        "text-muted": "#505d95",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                    backgroundImage: {
+                        'gradient-primary': 'linear-gradient(135deg, #667fea 0%, #764ba2 100%)',
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .config-section { display: none; }
+        .config-section.active { display: block; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px; width: 20px;
+            border-radius: 50%;
+            background: #667fea;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 0 0 4px rgba(102, 127, 234, 0.2);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px;
+            cursor: pointer;
+            background: #d1d5e6;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="bg-background font-display text-text-main overflow-x-hidden min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 w-full bg-surface/90 backdrop-blur-md border-b border-border px-6 py-3 transition-colors duration-200">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="flex items-center justify-center size-10 rounded-xl bg-primary/10 text-primary">
+                    <span class="material-symbols-outlined text-2xl">school</span>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight text-text-main">EduMonitor AI</h1>
+            </div>
+            <div class="flex items-center gap-6">
+                <a href="{% url 'logout' %}" class="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-black/5 transition-colors text-text-muted">
+                    <span class="text-sm font-bold">Cerrar Sesión</span>
+                    <span class="material-symbols-outlined text-[18px]">logout</span>
+                </a>
+                <div class="bg-primary/20 rounded-full size-10 flex items-center justify-center text-primary font-bold">
+                    {{ user.username|slice:":2"|upper }}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex items-center gap-3 mb-2">
+                <a href="{% url 'detalle_clase' clase.id %}" class="p-2 rounded-full hover:bg-gray-200 transition-colors text-gray-500">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </a>
+                <h2 class="text-3xl md:text-4xl font-black tracking-tight text-text-main">Crear Nueva Sesión</h2>
+            </div>
+            <p class="text-text-muted text-lg pl-12">{{ clase.nombre }}</p>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+            <div class="mb-6 p-4 rounded-xl flex items-center gap-3
+                {% if message.tags == 'error' %}bg-red-50 border border-red-200 text-red-700
+                {% elif message.tags == 'success' %}bg-green-50 border border-green-200 text-green-700
+                {% else %}bg-blue-50 border border-blue-200 text-blue-700{% endif %}">
+                <span class="material-symbols-outlined">
+                    {% if message.tags == 'error' %}error{% elif message.tags == 'success' %}check_circle{% else %}info{% endif %}
+                </span>
+                <span class="text-sm font-medium">{{ message }}</span>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+            <!-- Form -->
+            <div class="w-full lg:w-2/3 flex flex-col gap-6">
+                <div class="bg-surface rounded-2xl shadow-sm border border-border overflow-hidden">
+                    <!-- Tabs -->
+                    <div class="border-b border-border px-6">
+                        <nav class="flex gap-8">
+                            <button type="button" class="tipo-tab group inline-flex items-center py-4 px-1 border-b-2 border-primary font-bold text-primary transition-all" data-tipo="en_vivo">
+                                <span class="material-symbols-outlined mr-2">videocam</span>
+                                Sesión en Vivo
+                            </button>
+                            <button type="button" class="tipo-tab group inline-flex items-center py-4 px-1 border-b-2 border-transparent font-medium text-text-muted hover:text-primary hover:border-primary/50 transition-all" data-tipo="video">
+                                <span class="material-symbols-outlined mr-2">smart_display</span>
+                                Sesión con Video
+                            </button>
+                        </nav>
+                    </div>
+
+                    <form method="POST" action="{% url 'crear_sesion' clase.id %}" enctype="multipart/form-data" class="p-6 md:p-8 space-y-8">
+                        {% csrf_token %}
+                        <input type="hidden" name="tipo" id="tipo" value="en_vivo">
+
+                        <!-- Basic Info -->
+                        <div class="space-y-6">
+                            <div class="grid grid-cols-1 gap-6">
+                                <label class="block">
+                                    <span class="text-text-main font-semibold text-base mb-2 block">Título <span class="text-red-500">*</span></span>
+                                    <input type="text" name="titulo" required placeholder="ej., Introducción a Redes Neuronales"
+                                           class="w-full rounded-xl border-border bg-background text-text-main focus:ring-2 focus:ring-primary focus:border-primary px-4 py-3 text-base placeholder:text-text-muted">
+                                </label>
+                                <label class="block">
+                                    <span class="text-text-main font-semibold text-base mb-2 block">Descripción</span>
+                                    <textarea name="descripcion" rows="3" placeholder="Describa brevemente los temas cubiertos..."
+                                              class="w-full rounded-xl border-border bg-background text-text-main focus:ring-2 focus:ring-primary focus:border-primary px-4 py-3 text-base placeholder:text-text-muted min-h-[100px]"></textarea>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Config En Vivo -->
+                        <div class="config-section active" id="config-en-vivo">
+                            <div class="p-6 rounded-xl bg-indigo-50 border border-indigo-100 space-y-6">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="material-symbols-outlined text-primary">settings</span>
+                                    <h3 class="text-lg font-bold text-text-main">Configuración de Sesión en Vivo</h3>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <label class="block">
+                                        <span class="text-sm font-medium text-text-main mb-2 block">Fecha <span class="text-red-500">*</span></span>
+                                        <input type="date" id="fecha" name="fecha" required
+                                               class="w-full rounded-xl border-border bg-white text-text-main focus:ring-2 focus:ring-primary focus:border-primary px-4 py-3">
+                                    </label>
+                                    <label class="block">
+                                        <span class="text-sm font-medium text-text-main mb-2 block">Hora <span class="text-red-500">*</span></span>
+                                        <input type="time" id="hora" name="hora" required
+                                               class="w-full rounded-xl border-border bg-white text-text-main focus:ring-2 focus:ring-primary focus:border-primary px-4 py-3">
+                                    </label>
+                                </div>
+                                <label class="block">
+                                    <span class="text-sm font-medium text-text-main mb-2 block">Duración (minutos) <span class="text-red-500">*</span></span>
+                                    <input type="number" id="duracion_minutos" name="duracion_minutos" value="90" min="1" required
+                                           class="w-full rounded-xl border-border bg-white text-text-main focus:ring-2 focus:ring-primary focus:border-primary px-4 py-3">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Config Video -->
+                        <div class="config-section" id="config-video">
+                            <div class="space-y-4">
+                                <span class="text-text-main font-semibold text-base block">Material de la Sesión</span>
+                                <div class="group relative flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-primary/30 rounded-2xl bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer">
+                                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                        <div class="size-14 rounded-full bg-surface flex items-center justify-center shadow-sm mb-4 group-hover:scale-110 transition-transform duration-300">
+                                            <span class="material-symbols-outlined text-3xl text-primary">cloud_upload</span>
+                                        </div>
+                                        <p class="mb-2 text-base text-text-main font-medium">Subir archivo de video</p>
+                                        <p class="text-sm text-text-muted">MP4, AVI, MOV o MKV (MAX. 500MB)</p>
+                                    </div>
+                                    <input type="file" id="video" name="video" accept="video/mp4,video/avi,video/mov,video/mkv"
+                                           class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                </div>
+                                <label class="block">
+                                    <span class="text-sm font-medium text-text-main mb-2 block">Fecha límite</span>
+                                    <input type="date" id="fecha_limite" name="fecha_limite" min="{{ today }}"
+                                           class="w-full rounded-xl border-border bg-background text-text-main focus:ring-2 focus:ring-primary focus:border-primary px-4 py-3">
+                                    <p class="text-xs text-text-muted mt-1">Fecha límite para que los estudiantes completen el video</p>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Alert Config -->
+                        <div class="p-6 rounded-xl bg-background border border-border space-y-6">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="material-symbols-outlined text-primary">psychology</span>
+                                <h3 class="text-lg font-bold text-text-main">Configuración de Monitoreo IA</h3>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <label class="block">
+                                    <span class="text-sm font-medium text-text-main mb-2 block">Score mínimo (%)</span>
+                                    <input type="number" name="umbral_score" value="50" min="0" max="100"
+                                           class="w-full rounded-xl border-border bg-white text-text-main focus:ring-2 focus:ring-primary focus:border-primary px-4 py-3">
+                                    <p class="text-xs text-text-muted mt-1">Generar alerta si score es menor</p>
+                                </label>
+                                <label class="block">
+                                    <span class="text-sm font-medium text-text-main mb-2 block">Duración mínima (seg)</span>
+                                    <input type="number" name="duracion_minima_alerta" value="30" min="1"
+                                           class="w-full rounded-xl border-border bg-white text-text-main focus:ring-2 focus:ring-primary focus:border-primary px-4 py-3">
+                                    <p class="text-xs text-text-muted mt-1">Tiempo con score bajo antes de alerta</p>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="flex items-center justify-end gap-4 pt-4 border-t border-border">
+                            <a href="{% url 'detalle_clase' clase.id %}" class="px-6 py-3 rounded-xl text-text-muted font-bold hover:text-text-main hover:bg-gray-100 transition-colors no-underline">
+                                Cancelar
+                            </a>
+                            <button type="submit" class="px-8 py-3 rounded-xl bg-gradient-primary text-white font-bold shadow-lg shadow-primary/30 hover:shadow-primary/50 hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-2">
+                                <span>Crear Sesión</span>
+                                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="w-full lg:w-1/3 flex flex-col gap-6 sticky top-24">
+                <div class="bg-blue-50 rounded-xl p-4 border border-blue-100">
+                    <div class="flex gap-3">
+                        <span class="material-symbols-outlined text-primary mt-0.5">info</span>
+                        <div>
+                            <h4 class="text-sm font-bold text-text-main mb-1">Monitoreo de Atención</h4>
+                            <p class="text-xs text-text-muted leading-relaxed">
+                                Se recomienda establecer el score mínimo en <strong>50%</strong>. Umbrales más bajos pueden reducir falsos positivos.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const tipoTabs = document.querySelectorAll('.tipo-tab');
+        const tipoInput = document.getElementById('tipo');
+        const configEnVivo = document.getElementById('config-en-vivo');
+        const configVideo = document.getElementById('config-video');
+
+        tipoTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Update tabs
+                tipoTabs.forEach(t => {
+                    t.classList.remove('border-primary', 'text-primary', 'font-bold');
+                    t.classList.add('border-transparent', 'text-text-muted', 'font-medium');
+                });
+                this.classList.remove('border-transparent', 'text-text-muted', 'font-medium');
+                this.classList.add('border-primary', 'text-primary', 'font-bold');
+
+                const tipo = this.dataset.tipo;
+                tipoInput.value = tipo;
+
+                if (tipo === 'en_vivo') {
+                    configEnVivo.classList.add('active');
+                    configVideo.classList.remove('active');
+                    document.getElementById('fecha').required = true;
+                    document.getElementById('hora').required = true;
+                    document.getElementById('duracion_minutos').required = true;
+                    document.getElementById('video').required = false;
+                } else {
+                    configEnVivo.classList.remove('active');
+                    configVideo.classList.add('active');
+                    document.getElementById('fecha').required = false;
+                    document.getElementById('hora').required = false;
+                    document.getElementById('duracion_minutos').required = false;
+                    document.getElementById('video').required = true;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
